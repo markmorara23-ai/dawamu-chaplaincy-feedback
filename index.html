@@ -128,20 +128,47 @@ footer small{display:block;color:#68727e;font-weight:400;margin-top:5px}
     <small>DAWAMU CHAPLAINCY CONVENTION 2026 · ENF CHAPLAINCY</small>
   </footer>
 </main>
+
 <script>
-document.getElementById('feedbackForm').addEventListener('submit', function(event){
+const scriptURL = 'https://script.google.com/macros/s/AKfycbxSoCIPsb6z_W4URnsus0Wt5pkcxzC21K__uCL8KxB2TJikk42gbOBbLcDJ5IJe1hzQ/exec';
+
+document.getElementById('feedbackForm').addEventListener('submit', async function(event) {
   event.preventDefault();
-  if(!this.reportValidity()) return;
+  if (!this.reportValidity()) return;
+
   const data = Object.fromEntries(new FormData(this).entries());
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'chaplaincy-feedback-' + new Date().toISOString().slice(0,10) + '.json';
-  document.body.appendChild(link); link.click(); link.remove();
-  URL.revokeObjectURL(url);
-  document.getElementById('success').style.display = 'block';
+  const button = this.querySelector('button[type="submit"]');
+  const success = document.getElementById('success');
+
+  button.disabled = true;
+  button.textContent = 'Submitting...';
+
+  try {
+    await fetch(scriptURL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+      },
+      body: new URLSearchParams({
+        data: JSON.stringify(data)
+      })
+    });
+
+    success.textContent = 'Thank you! Your feedback has been sent.';
+    success.style.display = 'block';
+    this.reset();
+
+  } catch (error) {
+    success.textContent = 'Submission failed. Please try again.';
+    success.style.display = 'block';
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Submit Feedback';
+  }
 });
 </script>
+
 </body>
 </html>
